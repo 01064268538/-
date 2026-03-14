@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تطبيق القرآن الكريم - متطور</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="nan.css">
+<style>
+body { 
+        direction: rtl;
+    background: #f7f4e9; font-family: 'Cairo', sans-serif; }
+.sura-item:hover { cursor: pointer; background: #ffe4b5; transition:0.3s; }
+.surah-container { margin-bottom: 10px; border-radius:10px; padding:5px; }
+.surah-name { font-weight:700; font-size:1.1rem; color:#b85c38; }
+.ayahs-content { margin-top:5px; display:none; background:#fff8dc; border-radius:8px; padding:15px; box-shadow:0 2px 8px rgba(0,0,0,0.1); text-align: right; direction: rtl; line-height: 2; }
+.ayah { display:inline; margin:0 2px; opacity:0; transform: translateY(10px); transition: all 0.4s ease; }
+.ayah.visible { opacity:1; transform: translateY(0); }
+.ayah-number { font-size:14px; font-weight:700; color:#b85c38; margin:0 2px; }
+.basmala { display:block; font-weight:700; font-size:1.3rem; color:#b85c38; margin-bottom:10px; }
+</style>
+</head>
+<body>
+
+<!-- شريط المنيو -->
+<nav class="navbar navbar-expand-lg navbar-light bg-light fixed-top shadow-sm">
+  <div class="container">
+    <a class="navbar-brand" href="#">موقعنا الإسلامي</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="تبديل التنقل">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item">
+          <a class="nav-link" href="quran.html">المصحف الكريم</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="husnM.html">حصن المسلم</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="slah.html">مواقيت الصلاة</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="game.html">اللعبه والعجلة</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<nav class="navbar navbar-light bg-light shadow-sm">
+  <a class="navbar-brand" href="#">القرآن الكريم</a>
+</nav>
+
+<div class="container mt-4">
+  <h4>فهرس السور</h4>
+  <div id="surahList"></div>
+</div>
+
+<script>
+// جلب كل السور من API
+fetch("https://api.alquran.cloud/v1/surah")
+.then(res => res.json())
+.then(data => {
+  const list = document.getElementById("surahList");
+  data.data.forEach(s => {
+    const surahDiv = document.createElement("div");
+    surahDiv.className = "surah-container";
+
+    const surahName = document.createElement("div");
+    surahName.className = "sura-item surah-name";
+    surahName.textContent = `${s.number}. ${s.englishName} — ${s.name}`;
+    surahDiv.appendChild(surahName);
+
+    const ayahContainer = document.createElement("div");
+    ayahContainer.className = "ayahs-content";
+    surahDiv.appendChild(ayahContainer);
+
+    list.appendChild(surahDiv);
+
+    surahName.addEventListener("click", ()=>{
+      if(ayahContainer.style.display === "none" || ayahContainer.style.display === ""){
+        fetch(`https://api.alquran.cloud/v1/surah/${s.number}`)
+        .then(res => res.json())
+        .then(data => {
+          ayahContainer.innerHTML = "";
+         
+          // إضافة البسملة إذا السورة ليست التوبة
+          if(data.data.name !== "التوبة"){
+            const basmala = document.createElement("span");
+            basmala.className = "basmala";
+            basmala.textContent = "بسم الله الرحمن الرحيم";
+            ayahContainer.appendChild(basmala);
+          }
+
+          // إضافة الآيات
+          data.data.ayahs.forEach((a,i)=>{
+            const span = document.createElement("span");
+            span.className = "ayah";
+            span.innerHTML = `${a.text} <span class="ayah-number">(${i+1})</span> `;
+            ayahContainer.appendChild(span);
+          });
+          ayahContainer.style.display = "block";
+
+          // حركة تدريجية للآيات
+          const ayahs = ayahContainer.querySelectorAll('.ayah');
+          ayahs.forEach((ayah, idx)=>{
+            setTimeout(()=>{ ayah.classList.add('visible'); }, idx*50);
+          });
+        });
+      } else {
+        ayahContainer.style.display = "none";
+      }
+    });
+  });
+});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

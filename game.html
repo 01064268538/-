@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Bootstrap CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+
+<title>💖 لعبة الحب</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+direction:rtl;
+background:linear-gradient(135deg,#ff758c,#ff7eb3);
+text-align:center;
+}
+
+/* NAVBAR */
+
+nav{
+background:white;
+padding:15px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+box-shadow:0 5px 15px rgba(0,0,0,.2);
+}
+
+nav a{
+text-decoration:none;
+margin:0 10px;
+color:#ff2e63;
+font-weight:bold;
+}
+
+/* GAME BOX */
+
+.container{
+
+max-width:600px;
+margin:30px auto;
+background:white;
+padding:25px;
+border-radius:20px;
+box-shadow:0 10px 30px rgba(0,0,0,.3);
+
+}
+
+h1{color:#ff2e63}
+
+/* ANSWERS */
+
+#answers button{
+
+width:48%;
+padding:12px;
+margin:6px;
+border:none;
+border-radius:10px;
+background:#ff2e63;
+color:white;
+font-size:16px;
+cursor:pointer;
+transition:.3s;
+
+}
+
+#answers button:hover{
+
+background:#e6004c;
+transform:scale(1.05);
+
+}
+
+/* TIMER */
+
+#timer{
+
+font-size:22px;
+color:#ff2e63;
+font-weight:bold;
+
+}
+
+/* WHEEL */
+
+#wheelBox{
+
+width:250px;
+height:250px;
+margin:auto;
+position:relative;
+
+}
+
+#wheel{
+
+width:250px;
+height:250px;
+border-radius:50%;
+
+background:conic-gradient(
+
+#ff7675 0 60deg,
+#fd79a8 60deg 120deg,
+#ffeaa7 120deg 180deg,
+#fab1a0 180deg 240deg,
+#ff7675 240deg 300deg,
+#fd79a8 300deg 360deg
+
+);
+
+transition:transform 5s;
+
+}
+
+#pointer{
+
+font-size:30px;
+
+}
+
+.spin{
+
+width:200px;
+padding:12px;
+margin-top:15px;
+border:none;
+border-radius:10px;
+background:#ff2e63;
+color:white;
+cursor:pointer;
+
+}
+
+/* HEARTS */
+
+.heart{
+
+position:fixed;
+font-size:20px;
+animation:float 5s linear;
+
+}
+
+@keyframes float{
+
+0%{transform:translateY(100vh)}
+100%{transform:translateY(-10vh)}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<nav>
+
+<div>💖 لعبة الحب</div>
+
+<div>
+
+<a href="index.html">الرئيسية</a>
+
+
+</div>
+
+</nav>
+
+<div class="container">
+
+<h1>💖 لعبة حب + ديني</h1>
+
+<p>اسم الحبيب: <span id="loverName"></span></p>
+
+<p>
+
+السؤال <span id="questionNumber">1</span> |
+النقاط <span id="score">0</span> |
+المستوى <span id="level">1</span>
+
+</p>
+
+<div id="timer">15</div>
+
+<h3 id="question"></h3>
+
+<div id="answers"></div>
+
+<p id="result"></p>
+
+</div>
+
+
+<div class="container">
+
+<h2>🎡 عجلة الحب</h2>
+
+<div id="pointer">⬇</div>
+
+<div id="wheelBox">
+
+<div id="wheel"></div>
+
+</div>
+
+<button class="spin" onclick="spinWheel()">لف العجلة</button>
+
+<p id="wheelText"></p>
+
+</div>
+
+
+<!-- الأصوات -->
+
+<audio id="correctSound" src="sounds/freesound_crunchpixstudio-great-success-384935.mp3"></audio>
+<audio id="wrongSound" src="sounds/dragon-studio-glitch-noise-454247.mp3"></audio>
+<audio id="wheelSound" src="sounds/floraphonic-spin-whoosh-1-186596.mp3"></audio>
+<script>
+
+/* اسم الحبيب */
+
+let loverName=prompt("اكتب اسم حبيبك");
+
+document.getElementById("loverName").innerText=loverName || "حبيبي";
+
+
+/* الأسئلة */
+
+const questions=[
+
+// ديني
+{q:"كم عدد أركان الإسلام؟",a:["3","5","7"],c:"5"},
+{q:"كم عدد أركان الإيمان؟",a:["6","5","4"],c:"6"},
+{q:"أول كلمة في القرآن؟",a:["اقرأ","الله","الحمد"],c:"اقرأ"},
+{q:"كم ركعة في صلاة الفجر؟",a:["2","3","4"],c:"2"},
+{q:"كم ركعة في صلاة المغرب؟",a:["3","4","5"],c:"3"},
+{q:"كم عدد الصلوات في اليوم؟",a:["5","3","7"],c:"5"},
+{q:"في أي شهر نصوم؟",a:["رمضان","شوال","محرم"],c:"رمضان"},
+{q:"ما اسم كتاب المسلمين؟",a:["القرآن","الإنجيل","التوراة"],c:"القرآن"},
+{q:"من خاتم الأنبياء؟",a:["محمد ﷺ","عيسى","موسى"],c:"محمد ﷺ"},
+{q:"كم عدد التكبيرات في صلاة العيد تقريباً؟",a:["7","5","9"],c:"7"},
+
+// حب
+{q:`من ملك قلبي؟`,a:[loverName,"القمر","الورد"],c:loverName},
+{q:`أجمل شخص في حياتي؟`,a:[loverName,"الشمس","القمر"],c:loverName},
+{q:`من يجعلني سعيد؟`,a:[loverName,"القهوة","النوم"],c:loverName},
+{q:`أكثر شخص أفكر فيه؟`,a:[loverName,"صديقي","مديري"],c:loverName},
+{q:`قلبي اختار من؟`,a:[loverName,"النجوم","الورد"],c:loverName},
+{q:`أحب الجلوس مع؟`,a:[loverName,"الهاتف","التلفاز"],c:loverName},
+{q:`من يسرق قلبي؟`,a:[loverName,"القمر","الشمس"],c:loverName},
+{q:`أجمل هدية في حياتي؟`,a:[loverName,"ساعة","كتاب"],c:loverName},
+{q:`من يجعل يومي جميل؟`,a:[loverName,"القهوة","المطر"],c:loverName},
+{q:`أحب صوت من؟`,a:[loverName,"العصافير","المطر"],c:loverName},
+
+// معلومات عامة
+{q:"كم عدد أيام الأسبوع؟",a:["7","5","10"],c:"7"},
+{q:"كم عدد أشهر السنة؟",a:["12","10","8"],c:"12"},
+{q:"كم عدد حروف اللغة العربية؟",a:["28","26","30"],c:"28"},
+{q:"كم عدد القارات؟",a:["7","5","6"],c:"7"},
+{q:"ما أكبر قارة؟",a:["آسيا","أفريقيا","أوروبا"],c:"آسيا"},
+{q:"ما عاصمة مصر؟",a:["القاهرة","الإسكندرية","الجيزة"],c:"القاهرة"},
+{q:"ما أكبر محيط؟",a:["الهادي","الأطلسي","الهندي"],c:"الهادي"},
+{q:"ما الكوكب الأحمر؟",a:["المريخ","الزهرة","المشتري"],c:"المريخ"},
+{q:"أكبر كوكب؟",a:["المشتري","المريخ","زحل"],c:"المشتري"},
+{q:"ما لون السماء؟",a:["أزرق","أحمر","أصفر"],c:"أزرق"},
+
+// حب
+{q:`من أشتاق له؟`,a:[loverName,"القهوة","صديقي"],c:loverName},
+{q:`من أجمل ابتسامة؟`,a:[loverName,"الشمس","الورود"],c:loverName},
+{q:`من يجعل قلبي يدق؟`,a:[loverName,"المطر","القهوة"],c:loverName},
+{q:`من حياتي؟`,a:[loverName,"العمل","السفر"],c:loverName},
+{q:`من فرحتي؟`,a:[loverName,"الشاي","البيت"],c:loverName},
+{q:`من سعادتي؟`,a:[loverName,"النوم","القهوة"],c:loverName},
+{q:`من أغلى شخص؟`,a:[loverName,"صديقي","زميلي"],c:loverName},
+{q:`من نور حياتي؟`,a:[loverName,"الشمس","القمر"],c:loverName},
+{q:`من أقرب شخص لقلبي؟`,a:[loverName,"صديقي","جاري"],c:loverName},
+{q:`من أجمل قدر؟`,a:[loverName,"السفر","العمل"],c:loverName},
+
+// معلومات عامة
+{q:"كم عدد أصابع اليد؟",a:["5","6","7"],c:"5"},
+{q:"أكبر حيوان في العالم؟",a:["الحوت الأزرق","الفيل","القرش"],c:"الحوت الأزرق"},
+{q:"أسرع حيوان بري؟",a:["الفهد","الأسد","النمر"],c:"الفهد"},
+{q:"ما الحيوان الملقب بسفينة الصحراء؟",a:["الجمل","الحصان","الماعز"],c:"الجمل"},
+{q:"ما الطائر الذي لا يطير؟",a:["النعامة","الصقر","البط"],c:"النعامة"},
+{q:"كم عدد عظام جسم الإنسان؟",a:["206","200","150"],c:"206"},
+{q:"كم عدد الأسنان للإنسان البالغ؟",a:["32","30","28"],c:"32"},
+{q:"ما الغاز الذي نتنفسه؟",a:["الأكسجين","الهيدروجين","النيتروجين"],c:"الأكسجين"},
+{q:"ما المعدن الذي يصدأ؟",a:["الحديد","الذهب","الفضة"],c:"الحديد"},
+{q:"كم عدد ألوان قوس قزح؟",a:["7","5","9"],c:"7"},
+
+// حب
+{q:`من أجمل حلم؟`,a:[loverName,"السفر","النجوم"],c:loverName},
+{q:`من سبب ابتسامتي؟`,a:[loverName,"الطقس","الورود"],c:loverName},
+{q:`من أروع إنسان؟`,a:[loverName,"القمر","النجوم"],c:loverName},
+{q:`من أجمل هدية؟`,a:[loverName,"العطر","الساعة"],c:loverName},
+{q:`من يجعل حياتي أجمل؟`,a:[loverName,"الشاي","النوم"],c:loverName},
+{q:`من أحب أن أراه؟`,a:[loverName,"التلفاز","الهاتف"],c:loverName},
+{q:`من يجعلني أبتسم؟`,a:[loverName,"الطقس","الورد"],c:loverName},
+{q:`من أجمل شخص قابلته؟`,a:[loverName,"صديقي","زميلي"],c:loverName},
+{q:`من أحب أن أتكلم معه؟`,a:[loverName,"المدير","الجيران"],c:loverName},
+{q:`من أفتقده؟`,a:[loverName,"القهوة","النوم"],c:loverName},
+
+// معلومات عامة
+{q:"ما عاصمة فرنسا؟",a:["باريس","روما","مدريد"],c:"باريس"},
+{q:"ما عاصمة إيطاليا؟",a:["روما","ميلان","نابولي"],c:"روما"},
+{q:"أين يقع نهر النيل؟",a:["أفريقيا","آسيا","أوروبا"],c:"أفريقيا"},
+{q:"كم عدد أيام السنة؟",a:["365","360","300"],c:"365"},
+{q:"ما أكبر صحراء؟",a:["الصحراء الكبرى","سيناء","الربع الخالي"],c:"الصحراء الكبرى"},
+{q:"ما أطول نهر؟",a:["النيل","الأمازون","الدانوب"],c:"النيل"},
+{q:"كم عدد قلوب الأخطبوط؟",a:["3","2","1"],c:"3"},
+{q:"كم عدد الكواكب في المجموعة الشمسية؟",a:["8","7","9"],c:"8"},
+{q:"أين تقع الأهرامات؟",a:["مصر","المغرب","الأردن"],c:"مصر"},
+{q:"ما لون الذهب؟",a:["أصفر","أبيض","أسود"],c:"أصفر"}
+
+];
+
+/* جعلهم 100 سؤال */
+
+while(questions.length<100){
+
+questions.push(
+questions[Math.floor(Math.random()*questions.length)]
+);
+
+}
+
+/* رسائل */
+
+const correctMessages=[
+"❤️ رائع",
+"🥰 ممتاز",
+"💖 إجابة صحيحة",
+"👏 برافو",
+"🌸 أحسنت"
+];
+
+const wrongMessages=[
+"❌ خطأ",
+"😅 حاول مرة أخرى",
+"🙈 ليست صحيحة",
+"😉 اقتربت"
+];
+
+
+/* متغيرات */
+
+let score=localStorage.getItem("score")||0;
+
+let level=1;
+
+let currentQuestion=0;
+
+let timeLeft=15;
+
+let timer;
+
+
+/* خلط */
+
+function shuffle(array){
+
+for(let i=array.length-1;i>0;i--){
+
+let j=Math.floor(Math.random()*(i+1));
+
+[array[i],array[j]]=[array[j],array[i]];
+
+}
+
+return array;
+
+}
+
+
+/* عرض السؤال */
+
+function showQuestion(){
+
+let q=questions[currentQuestion];
+
+document.getElementById("question").innerText=q.q;
+
+document.getElementById("questionNumber").innerText=currentQuestion+1;
+
+let answers=shuffle([...q.a]);
+
+let html="";
+
+answers.forEach(ans=>{
+
+html+=`<button onclick="check('${ans}','${q.c}')">${ans}</button>`;
+
+});
+
+document.getElementById("answers").innerHTML=html;
+
+timeLeft=15;
+
+document.getElementById("timer").innerText=timeLeft;
+
+clearInterval(timer);
+
+timer=setInterval(()=>{
+
+timeLeft--;
+
+document.getElementById("timer").innerText=timeLeft;
+
+if(timeLeft<=0){
+
+nextQuestion();
+
+}
+
+},1000);
+
+}
+
+
+/* التحقق */
+
+function check(ans,correct){
+
+clearInterval(timer);
+
+if(ans==correct){
+
+score++;
+
+localStorage.setItem("score",score);
+
+document.getElementById("score").innerText=score;
+
+let msg=correctMessages[Math.floor(Math.random()*correctMessages.length)];
+
+document.getElementById("result").innerText=msg;
+
+document.getElementById("correctSound").play();
+
+}
+
+else{
+
+let msg=wrongMessages[Math.floor(Math.random()*wrongMessages.length)];
+
+document.getElementById("result").innerText=msg;
+
+document.getElementById("wrongSound").play();
+
+}
+
+if(score%5==0){
+
+level++;
+
+document.getElementById("level").innerText=level;
+
+}
+
+setTimeout(nextQuestion,1200);
+
+}
+
+
+/* السؤال التالي */
+
+function nextQuestion(){
+
+currentQuestion++;
+
+if(currentQuestion>=100){
+
+alert("انتهت اللعبة ❤️");
+
+return;
+
+}
+
+showQuestion();
+
+}
+
+showQuestion();
+
+function playCorrect(){
+
+let sound=document.getElementById("correctSound");
+
+sound.currentTime=0;
+
+sound.play();
+
+}
+playCorrect();
+/* العجلة */
+
+const wheelMessages=[
+
+"❤️ أحبك كثير",
+
+"🌹 أنت حياتي",
+
+"💖 قلبي لك",
+
+"🥰 وجودك سعادة",
+
+"💘 أنت أجمل قدر",
+
+"🌸 أنت الأمان"
+
+];
+
+function spinWheel(){
+
+document.getElementById("wheelSound").play();
+
+let wheel=document.getElementById("wheel");
+
+let deg=Math.floor(Math.random()*360)+1440;
+
+wheel.style.transform=`rotate(${deg}deg)`;
+
+setTimeout(()=>{
+
+let msg=wheelMessages[Math.floor(Math.random()*wheelMessages.length)];
+
+document.getElementById("wheelText").innerText=msg;
+
+hearts();
+
+},5000);
+
+}
+
+
+/* القلوب */
+
+function hearts(){
+
+for(let i=0;i<20;i++){
+
+let h=document.createElement("div");
+
+h.className="heart";
+
+h.innerText="❤️";
+
+h.style.left=Math.random()*100+"vw";
+
+document.body.appendChild(h);
+
+setTimeout(()=>h.remove(),5000);
+
+}
+
+}
+
+</script>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+
+</body>
+
+</html>
